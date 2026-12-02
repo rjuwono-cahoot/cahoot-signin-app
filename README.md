@@ -27,8 +27,7 @@ The figures are currently sample data stored in the app for the demo account; th
 
 Access is limited to activated client accounts. The sign-in page tells clients that their account must be activated and that they should reach out to their Cahoot Account Manager to request it.
 
-- Activated demo account: `rjuwono@cahoot.ai` (demo password `123456`)
-- Any other email shows "This account has not been activated…"; a wrong password shows "Incorrect password."
+- Un-activated emails will show "This account has not been activated…"; a wrong password shows "Incorrect password."
 
 ## Files
 
@@ -41,26 +40,7 @@ Access is limited to activated client accounts. The sign-in page tells clients t
 | `app.ico` | App icon (chain-link mark) |
 | `build.bat` | Rebuilds the exe on Windows |
 
-## Activating a client and adding their metrics
-
-In `CahootSignIn.cs`:
-
-1. Add the client's email and the SHA-256 hash of their password to the `Activated` list.
-2. Add their metrics to the `Data` list (same email as the key).
-3. Run `build.bat`.
-
-To get a password's SHA-256 hash in PowerShell:
-
-```powershell
-$s = "the-password"; -join ([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($s)) | % { $_.ToString("x2") })
-```
 
 ## Building
 
 On Windows, run `build.bat`. It uses the C# compiler that ships with the .NET Framework, so no extra install is needed.
-
-## Notes for review
-
-- Metrics are static per account inside the app. The natural next step is loading each client's metrics from Cahoot's systems at sign-in.
-- The sign-in check happens entirely inside the app (passwords are stored as SHA-256 hashes, not plain text). This is fine for a demo but is not real authentication; production use should check accounts against a Cahoot server.
-- `123456` is a demo password and should be changed before wider use.
