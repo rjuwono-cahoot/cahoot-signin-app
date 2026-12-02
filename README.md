@@ -1,6 +1,6 @@
-# Cahoot Sign-In (Windows desktop app)
+# Cahoot Merchant Dashboard (Windows desktop app)
 
-A small Windows desktop app that opens a branded Cahoot sign-in page and, for activated accounts, a metrics dashboard.
+A Windows desktop app that lets Cahoot clients view their fulfillment metrics. Clients sign in with an activated account and land on a merchant dashboard showing their orders, partner shipments, failed labels, seller violations and shipment insights.
 
 ## Running it
 
@@ -8,32 +8,46 @@ Download `CahootSignIn.exe` and double-click it. It runs on Windows 10/11 with n
 
 The exe isn't code-signed yet, so Windows SmartScreen may show "Windows protected your PC" the first time. Click **More info → Run anyway**.
 
-## How it works
+## The merchant dashboard
 
-**Sign-in page**
-- Shows the Cahoot logo and an "Activation required" notice telling users to reach out to their Cahoot Account Manager.
-- Only activated accounts can sign in. Currently that is `rjuwono@cahoot.ai` (demo password `123456`).
-- Any other email shows "This account has not been activated…", and a wrong password for an activated account shows "Incorrect password."
+After signing in, the client sees their fulfillment metrics:
 
-**Dashboard (after sign-in)**
-- Cahoot logo, the signed-in email and a **Sign out** button.
-- Orders Summary, Shipped by Partners, Your Recent Holidays, Seller Violations, Failed Labels and Shipment Insights.
-- The figures are static sample data stored in the app; they are not pulled from Cahoot's live data yet.
+- **Orders Summary (today):** labels ready, processing, shipped
+- **Shipped by Partners:** yesterday and the last 7 days
+- **Your Recent Holidays**
+- **Seller Violations:** today, yesterday and 30 days (e.g. shipped in Amazon Seller Central)
+- **Failed Labels:** the client's own and partner orders, today and the last 7 days
+- **Shipment Insights:** orders not yet shipped, labels printed late, returns, late origin scans, carrier exceptions and missed SLAs, eligible orders shipped outside Cahoot, and package scan weight/dimension mismatches
+
+The header shows the Cahoot logo, the signed-in client's email and a **Sign out** button. Non-zero metrics are highlighted in blue.
+
+The figures are currently sample data stored in the app for the demo account; they are not yet pulled from Cahoot's live fulfillment data.
+
+## Client access
+
+Access is limited to activated client accounts. The sign-in page tells clients that their account must be activated and that they should reach out to their Cahoot Account Manager to request it.
+
+- Activated demo account: `rjuwono@cahoot.ai` (demo password `123456`)
+- Any other email shows "This account has not been activated…"; a wrong password shows "Incorrect password."
 
 ## Files
 
 | File | What it is |
 |---|---|
 | `CahootSignIn.exe` | Ready-to-run build |
-| `CahootSignIn.cs` | App entry point, sign-in page, activated accounts and their dashboard numbers |
-| `Dashboard.cs` | Dashboard layout and drawing |
+| `CahootSignIn.cs` | App entry point, client sign-in, activated accounts and each account's metrics |
+| `Dashboard.cs` | Merchant dashboard layout and drawing |
 | `logo.png` | Cahoot logo (embedded in the exe) |
 | `app.ico` | App icon (chain-link mark) |
 | `build.bat` | Rebuilds the exe on Windows |
 
-## Activating another account
+## Activating a client and adding their metrics
 
-In `CahootSignIn.cs`, add the email and the SHA-256 hash of the password to the `Activated` list (and optionally its numbers to `Data`), then run `build.bat`.
+In `CahootSignIn.cs`:
+
+1. Add the client's email and the SHA-256 hash of their password to the `Activated` list.
+2. Add their metrics to the `Data` list (same email as the key).
+3. Run `build.bat`.
 
 To get a password's SHA-256 hash in PowerShell:
 
@@ -47,5 +61,6 @@ On Windows, run `build.bat`. It uses the C# compiler that ships with the .NET Fr
 
 ## Notes for review
 
+- Metrics are static per account inside the app. The natural next step is loading each client's metrics from Cahoot's systems at sign-in.
 - The sign-in check happens entirely inside the app (passwords are stored as SHA-256 hashes, not plain text). This is fine for a demo but is not real authentication; production use should check accounts against a Cahoot server.
 - `123456` is a demo password and should be changed before wider use.
